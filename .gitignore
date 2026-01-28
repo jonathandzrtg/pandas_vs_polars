@@ -1,0 +1,10 @@
+*.csv
+delta/
+*.pyc
+__pycache__/
+.ipynb_checkpoints/
+virtual/
+venv/
+.env
+2019-Nov.csv
+2019-Oct.csv
