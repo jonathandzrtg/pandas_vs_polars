@@ -2,37 +2,30 @@
 
 ## ¿Spark es demasiado y Pandas se queda corto?
 
-¿Alguna vez te has sentido atrapado en el "limbo" del procesamiento de datos? 🤔
+Todos sabemos que Spark llegó para revolucionar el procesamiento de Big Data gracias al cómputo distribuido. Sin embargo, no siempre es la opción más eficiente, ni la más barata, cuando no estamos hablando de petabytes, sino de volumetría media-alta.
 
-- **Spark** revolucionó el Big Data, pero no siempre es eficiente (ni barato) para volumetría media-alta
-- **Pandas** es el rey de la exploración, pero sufre con `OutOfMemoryError` cuando el dataset crece
+Por otro lado, Pandas es el rey de la exploración de datos, pero todos hemos sufrido ese `OutOfMemoryError` o tiempos de espera largos cuando el dataset crece un poco más de la cuenta.
 
-Aquí es donde entra **Polars** 🐻‍❄️
+Aquí es donde entra **Polars** como una solución poderosa y eficiente 🐻❄️
 
 ## ¿Por qué Polars es diferente?
 
-Escrito en **Rust** y basado en **Apache Arrow**, Polars ofrece:
+A diferencia de Pandas, Polars está escrito en **Rust**. Esto no es solo un detalle técnico; implica:
 
 ### 🎯 Ventajas Técnicas
 
-- **Zero-Copy (Gestión de Memoria)**: Basado en Apache Arrow, elimina copias innecesarias de datos
-- **Paralelismo Nativo**: Utiliza todos los núcleos de la CPU automáticamente, superando la limitación single-core de Pandas
-- **Lazy Evaluation**: El optimizador de consultas planifica la ejecución más eficiente antes de procesar, similar a Spark pero en una sola máquina
-- **Agnóstico y Portable**: No requiere JVM ni gestión de clústeres. Ideal para arquitecturas Serverless (AWS Lambda, Azure Functions, Google Cloud Run) o contenedores ligeros
-
-### 💰 Beneficios de Negocio
-
-- Reduce drásticamente el TCO (Total Cost of Ownership)
-- Elimina la complejidad de infraestructura distribuida
-- Permite desplegar pipelines de alto rendimiento sin clústeres
+- ✅ **Gestión de Memoria**: Basado en Apache Arrow, elimina copias innecesarias de datos
+- ✅ **Paralelismo Nativo**: Utiliza todos los núcleos de la CPU automáticamente, superando la limitación single-core de Pandas
+- ✅ **Lazy Evaluation**: El optimizador de consultas planifica la ejecución más eficiente antes de procesar los datos, similar a Spark pero en una sola máquina
+- ✅ **Agnóstico y Portable**: Al ser una librería de Python altamente eficiente, no requiere gestión de clústeres. Esto permite desplegar pipelines de alto rendimiento en arquitecturas Serverless (AWS Lambda, Azure Functions, Google Cloud Run) o contenedores ligeros, reduciendo drásticamente la complejidad y el TCO (Total Cost of Ownership)
 
 ## 📊 Resultados del Benchmark
 
 ### Configuración de la Prueba
 
-- **Archivo**: 2019-Nov.csv
-- **Tamaño**: 5,406.01 MB (~5.4 GB)
-- **Registros**: 42,448,764 (42.4 Millones)
+- **Archivo**: 2019-Oct.csv
+- **Tamaño**: ~8.5 GB
+- **Registros**: 67.5 Millones
 
 ### Pipeline de Procesamiento
 
@@ -45,23 +38,14 @@ Escrito en **Rust** y basado en **Apache Arrow**, Polars ofrece:
 
 ### ⚡ Resultados
 
-| Métrica | 🐢 Pandas | ⚡ Polars | Mejora |
+| Métrica | 🐼 Pandas | 🐻❄️ Polars | Mejora |
 |---------|-----------|----------|--------|
-| **Lectura** | ❌ No completó | 2.58s | - |
-| **Transformaciones** | ❌ No completó | 7.93s | - |
-| **Escritura** | ❌ No completó | 0.05s | - |
-| **TOTAL** | ❌ Interrumpido | **10.57s** | **∞x más rápido** |
+| **Lectura** | 13m 43s 31ms | 3s 939ms | **~200x más rápido** |
+| **Transformaciones** | 37s 944ms | 17s 586ms | **~2x más rápido** |
+| **Escritura** | 0s 235ms | 0s 251ms | Similar |
+| **TOTAL** | **14m 21s 214ms** | **21s 777ms** | **~40x más rápido** |
 
-> 💡 **Nota**: Pandas no pudo completar la lectura del archivo de 5.4 GB, mientras que Polars procesó todo el pipeline en menos de 11 segundos.
-
-## 📈 Comparación con Dataset Más Grande
-
-En pruebas con archivos de ~8.5 GB y 67.5 Millones de registros:
-
-- 🐢 **Pandas**: 14m 21s total (13m 43s solo lectura)
-- ⚡ **Polars**: 21.7s total (3.9s lectura)
-
-**Resultado**: Polars fue **~40x más rápido** en el proceso global y **~200x más rápido** en la lectura.
+> 💡 **Conclusión**: Polars fue aproximadamente **40 veces más rápido** en el proceso global y **200 veces más rápido** en la lectura del archivo. Todo esto sin necesidad de configurar un clúster de Spark.
 
 ## 🔄 Tabla de Comandos Equivalentes
 
@@ -99,7 +83,22 @@ En pruebas con archivos de ~8.5 GB y 67.5 Millones de registros:
 
 ## 💻 Ejemplo de Código
 
-### Sintaxis Familiar y Expresiva
+### 📖 Curva de Aprendizaje Mínima
+
+Otra ventaja es la curva de aprendizaje. Si ya usas Pandas o PySpark, la sintaxis te resultará muy familiar:
+
+```python
+# Pandas
+df[df['zona'] == 'Norte'].groupby('fecha')['ventas'].sum()
+
+# PySpark
+df.filter(col('zona') == 'Norte').groupBy('fecha').agg(sum('ventas'))
+
+# Polars
+df.filter(pl.col('zona') == 'Norte').group_by('fecha').agg(pl.col('ventas').sum())
+```
+
+### Ejemplo Completo con Polars
 
 ```python
 import polars as pl
@@ -165,15 +164,6 @@ result = (
 **Polars es la solución ideal para el "limbo" del procesamiento de datos**: cuando Pandas se queda corto pero Spark es excesivo.
 
 Con una curva de aprendizaje mínima (sintaxis familiar), rendimiento excepcional y sin necesidad de infraestructura compleja, Polars se posiciona como la herramienta del futuro para Data Engineering y Data Science en Python.
-
----
-
-### 📚 Recursos
-
-- [Documentación oficial de Polars](https://pola-rs.github.io/polars/)
-- [Guía de migración desde Pandas](https://pola-rs.github.io/polars/user-guide/migration/pandas/)
-- [Polars Cheat Sheet](https://franzdiebold.github.io/polars-cheat-sheet/Polars_cheat_sheet.pdf)
-- Código de este benchmark: Ver notebooks en este repositorio
 
 ---
 
